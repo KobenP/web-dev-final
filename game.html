@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Guess | The Gaming Archive</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #10121c;
+            color: #e8eaf6;
+            font-family: Arial, Helvetica, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 750px;
+            background: #1b1e2d;
+            border: 1px solid #34394f;
+            border-top: 5px solid #00e5ff;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .back-link {
+            color: #00e5ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ff4fd8;
+        }
+
+        h1 {
+            color: #00e5ff;
+            text-align: center;
+            font-size: 38px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #b9bfd4;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .accent {
+            color: #ff4fd8;
+        }
+
+        .instructions {
+            text-align: center;
+            line-height: 1.7;
+            color: #c9cde0;
+            margin-bottom: 25px;
+        }
+
+        .button {
+            display: block;
+            width: 100%;
+            border: none;
+            border-radius: 7px;
+            padding: 14px;
+            background: #00e5ff;
+            color: #10121c;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            background: #ff4fd8;
+            transform: translateY(-2px);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            color: #b9bfd4;
+            margin-bottom: 12px;
+            font-size: 14px;
+            gap: 12px;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #34394f;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #00e5ff;
+            transition: width 0.3s;
+        }
+
+        .question {
+            font-size: 23px;
+            line-height: 1.4;
+            margin-bottom: 25px;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .answer-button {
+            background: #252a3d;
+            border: 2px solid #34394f;
+            color: #e8eaf6;
+            padding: 17px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            text-align: left;
+            transition: 0.2s;
+        }
+
+        .answer-button:hover:not(:disabled) {
+            border-color: #00e5ff;
+            background: #30364d;
+        }
+
+        .answer-button:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .answer-button.correct {
+            border-color: #35d07f;
+            background: #183c32;
+        }
+
+        .answer-button.incorrect {
+            border-color: #ff5b70;
+            background: #492632;
+        }
+
+        .feedback {
+            min-height: 55px;
+            margin: 20px 0;
+            line-height: 1.5;
+            color: #b9bfd4;
+        }
+
+        .feedback.correct-text {
+            color: #35d07f;
+        }
+
+        .feedback.incorrect-text {
+            color: #ff7b8c;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result-score {
+            font-size: 55px;
+            color: #ff4fd8;
+            text-align: center;
+            margin: 25px 0;
+            font-weight: bold;
+        }
+
+        .result-message {
+            text-align: center;
+            color: #c9cde0;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .archive-button {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            color: #00e5ff;
+            padding: 12px;
+        }
+
+        .archive-button:hover {
+            color: #ff4fd8;
+        }
+
+        @media (max-width: 550px) {
+            .game-container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .answers {
+                grid-template-columns: 1fr;
+            }
+
+            .question {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="game-container">
+
+        <a class="back-link" href="scratch.html">
+            ← Back to The Gaming Archive
+        </a>
+
+        <h1>GAME <span class="accent">GUESS</span></h1>
+        <p class="subtitle">How well do you know video games?</p>
+
+        <!-- Starting screen -->
+        <section id="start-screen">
+            <p class="instructions">
+                Think you know your video game history?
+                Test your knowledge with 10 questions covering
+                famous characters, worlds, developers, and games.
+                <br><br>
+                Each correct answer earns you one point.
+                Good luck!
+            </p>
+
+            <button class="button" onclick="startGame()">
+                START GAME
+            </button>
+        </section>
+
+        <!-- Question screen -->
+        <section id="quiz-screen" class="hidden">
+
+            <div class="game-info">
+                <span id="question-number">Question 1 of 10</span>
+                <span id="score">Score: 0</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <h2 class="question" id="question-text"></h2>
+
+            <div class="answers" id="answer-buttons"></div>
+
+            <p class="feedback" id="feedback" aria-live="polite"></p>
+
+            <button
+                class="button hidden"
+                id="next-button"
+                onclick="nextQuestion()">
+                NEXT QUESTION →
+            </button>
+
+        </section>
+
+        <!-- Results screen -->
+        <section id="result-screen" class="hidden">
+
+            <h2 style="text-align:center;">CHALLENGE COMPLETE!</h2>
+
+            <div class="result-score" id="final-score"></div>
+
+            <p class="result-message" id="result-message"></p>
+
+            <div class="result-actions">
+                <button class="button" onclick="startGame()">
+                    PLAY AGAIN
+                </button>
+
+                <a class="archive-button" href="scratch.html">
+                    Return to The Gaming Archive
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const questions = [
+            {
+                question: "Which game did Mario first appear in?",
+                answers: [
+                    "Super Mario Bros.",
+                    "Donkey Kong",
+                    "Mario Bros.",
+                    "Super Mario World"
+                ],
+                correct: 1,
+                explanation: "Mario first appeared as Jumpman in the 1981 arcade game Donkey Kong."
+            },
+            {
+                question: "What is the name of the fictional kingdom in Hollow Knight?",
+                answers: [
+                    "Hyrule",
+                    "Hallownest",
+                    "Lordran",
+                    "Boletaria"
+                ],
+                correct: 1,
+                explanation: "Hollow Knight takes place in the underground kingdom of Hallownest."
+            },
+            {
+                question: "What is the name of the personality core that accompanies Chell through much of Portal 2?",
+                answers: [
+                    "GLaDOS",
+                    "Wheatley",
+                    "Atlas",
+                    "P-body"
+                ],
+                correct: 1,
+                explanation: "Wheatley is the personality core who accompanies Chell through much of Portal 2."
+            },
+            {
+                question: "Who created the original Tetris?",
+                answers: [
+                    "Shigeru Miyamoto",
+                    "Hideo Kojima",
+                    "Alexey Pajitnov",
+                    "John Carmack"
+                ],
+                correct: 2,
+                explanation: "Alexey Pajitnov created Tetris in the Soviet Union in 1984."
+            },
+            {
+                question: "What is the name of the main character in The Legend of Zelda series?",
+                answers: [
+                    "Zelda",
+                    "Ganondorf",
+                    "Link",
+                    "Sheik"
+                ],
+                correct: 2,
+                explanation: "Link is the hero most commonly controlled by the player in The Legend of Zelda games."
+            },
+            {
+                question: "Which creature explodes when it gets close to the player in Minecraft?",
+                answers: [
+                    "Enderman",
+                    "Creeper",
+                    "Skeleton",
+                    "Slime"
+                ],
+                correct: 1,
+                explanation: "The Creeper is one of Minecraft's most recognizable enemies."
+            },
+            {
+                question: "What is the name of Kratos's son in God of War (2018)?",
+                answers: [
+                    "Baldur",
+                    "Mimir",
+                    "Atreus",
+                    "Thor"
+                ],
+                correct: 2,
+                explanation: "Atreus accompanies Kratos throughout their journey in the 2018 game."
+            },
+            {
+                question: "Which Nintendo series features the bounty hunter Samus Aran?",
+                answers: [
+                    "Star Fox",
+                    "Metroid",
+                    "F-Zero",
+                    "Kid Icarus"
+                ],
+                correct: 1,
+                explanation: "Samus Aran is the protagonist of Nintendo's Metroid series."
+            },
+            {
+                question: "In the original Resident Evil, what is the name of the mansion where much of the game takes place?",
+                answers: [
+                    "Spencer Mansion",
+                    "Baker Estate",
+                    "Salazar Castle",
+                    "Ashford Manor"
+                ],
+                correct: 0,
+                explanation: "The Spencer Mansion is the main setting of the original Resident Evil."
+            },
+            {
+                question: "What is the name of the fictional city where Batman operates?",
+                answers: [
+                    "Metropolis",
+                    "Star City",
+                    "Central City",
+                    "Gotham City"
+                ],
+                correct: 3,
+                explanation: "Gotham City is Batman's home and the primary setting of many Batman games."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let playerScore = 0;
+        let answered = false;
+
+        function startGame() {
+            currentQuestion = 0;
+            playerScore = 0;
+            answered = false;
+
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.remove("hidden");
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+
+            const question = questions[currentQuestion];
+
+            document.getElementById("question-number").textContent =
+                `Question ${currentQuestion + 1} of ${questions.length}`;
+
+            document.getElementById("score").textContent =
+                `Score: ${playerScore}`;
+
+            document.getElementById("question-text").textContent =
+                question.question;
+
+            document.getElementById("progress-bar").style.width =
+                `${(currentQuestion / questions.length) * 100}%`;
+
+            document.getElementById("feedback").textContent = "";
+            document.getElementById("feedback").className = "feedback";
+
+            document.getElementById("next-button").classList.add("hidden");
+
+            const answerContainer =
+                document.getElementById("answer-buttons");
+
+            answerContainer.innerHTML = "";
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement("button");
+
+                button.className = "answer-button";
+                button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
+
+                button.addEventListener("click", () => {
+                    selectAnswer(index);
+                });
+
+                answerContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+
+            answered = true;
+
+            const question = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".answer-button");
+            const feedback = document.getElementById("feedback");
+
+            buttons.forEach((button, index) => {
+                button.disabled = true;
+
+                if (index === question.correct) {
+                    button.classList.add("correct");
+                }
+            });
+
+            if (selectedIndex === question.correct) {
+                playerScore++;
+
+                feedback.textContent =
+                    "✓ Correct! " + question.explanation;
+
+                feedback.classList.add("correct-text");
+            } else {
+                buttons[selectedIndex].classList.add("incorrect");
+
+                feedback.textContent =
+                    "✗ Not quite! " + question.explanation;
+
+                feedback.classList.add("incorrect-text");
+            }
+
+            document.getElementById("score").textContent =
+                `Score: ${playerScore}`;
+
+            const nextButton = document.getElementById("next-button");
+
+            nextButton.textContent =
+                currentQuestion === questions.length - 1
+                    ? "SEE RESULTS →"
+                    : "NEXT QUESTION →";
+
+            nextButton.classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+
+            document.getElementById("progress-bar").style.width = "100%";
+
+            document.getElementById("final-score").textContent =
+                `${playerScore} / ${questions.length}`;
+
+            let message;
+
+            if (playerScore === questions.length) {
+                message = "Perfect score! You're a video game encyclopedia.";
+            } else if (playerScore >= 8) {
+                message = "Excellent work! You're a true gaming expert.";
+            } else if (playerScore >= 6) {
+                message = "Well played! You know your games pretty well.";
+            } else if (playerScore >= 4) {
+                message = "Not bad! There's still plenty of gaming history to explore.";
+            } else {
+                message = "Time to visit the Gaming Archive and brush up on your knowledge!";
+            }
+
+            document.getElementById("result-message").textContent = message;
+        }
+    </script>
+
+</body>
+</html>
